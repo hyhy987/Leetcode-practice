@@ -1,33 +1,30 @@
-class Solution(object):
-    def pacificAtlantic(self, heights):
+from collections import deque
+
+class Solution:
+    def pacificAtlantic(self, heights: List[List[int]]) -> List[List[int]]:
+        # Pacific -> Row 0, Last Col   Atlantic -> Last Row, Col 0 
+        width = len(heights)
+        length = len(heights[0])
+        q = deque()
+        directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
         
-        row, col = len(heights), len(heights[0])
-        pac, atl = set(), set()
-
-        def dfs (r, c, visited, prevHeight):
-            if ((r, c) in visited or r < 0 or c < 0 
-            or r == row or c == col or heights[r][c] < prevHeight):
-                return 
+        def bfs(start):
+            visited = set(start) 
+            q = deque(visited) 
         
-            visited.add((r,c))
-            dfs(r + 1, c, visited, heights[r][c])
-            dfs(r - 1, c, visited, heights[r][c])
-            dfs(r, c + 1, visited, heights[r][c])
-            dfs(r, c -1, visited, heights[r][c])
+            while q:
+                r, c = q.popleft()
+                for direction in directions:
+                    dr, dc = direction
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < width and 0 <= nc < length and heights[nr][nc] >= heights[r][c] and (nr, nc) not in visited:
+                        visited.add((nr, nc))
+                        q.append((nr, nc))
+            return visited
+        
+        pacific = [(0, i) for i in range(length)] + [(j, 0) for j in range(width)]
+        atlantic = [(width - 1, i) for i in range(length)] + [(j, length - 1) for j in range(width)]
 
-        for c in range(col):
-            dfs(0, c, pac, heights[0][c])
-            dfs(row-1, c, atl, heights[row-1][c])
+        return [list(cell) for cell in bfs(pacific) & bfs(atlantic)]                        
 
-        for r in range(row):
-            dfs(r, 0, pac, heights[r][0])
-            dfs(r, col-1, atl, heights[r][col-1])
 
-        res = []
-
-        for i in range(row):
-            for j in range(col):
-                if (i,j) in pac and (i,j) in atl:
-                    res.append([i,j])
-            
-        return res
